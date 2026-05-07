@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Змейка | API интеграция + форма с валидацией</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ffd700;
+        }
+
+        .banner {
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+            margin-top: 60px;
+        }
+
+        .banner-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .banner-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            background: #ffd700;
+            color: #333;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .cta-button:hover {
+            background: #ffed4a;
+            transform: scale(1.05);
+        }
+
+        .section {
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-game {
+            background: #fff;
+        }
+
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .game-preview {
+            flex: 1;
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .game-rules {
+            list-style: none;
+        }
+
+        .game-rules li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .game-rules li::before {
+            content: "✓";
+            color: #667eea;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .game-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #score-display {
+            color: #667eea;
+        }
+
+        #game-board {
+            width: 300px;
+            height: 300px;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            background: #333;
+            border: 3px solid #333;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #444;
+        }
+
+        .snake {
+            background-color: #4CAF50;
+            border: 1px solid #45a049;
+        }
+
+        .food {
+            background-color: #ff5252;
+            border: 1px solid #ff0000;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #5a67d8;
+        }
+
+        .game-instructions {
+            text-align: center;
+            margin-top: 1rem;
+            color: #666;
+        }
+
+        /* API секция */
+        .api-section {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+        }
+
+        .api-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .api-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .api-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .api-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+        }
+
+        .api-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .post-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0.5rem 0;
+        }
+
+        .post-body {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-top: 0.5rem;
+        }
+
+        .user-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-item {
+            background: #f7fafc;
+            padding: 0.8rem;
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            color: #2d3748;
+            margin-top: 0.25rem;
+        }
+
+        .api-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .api-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message-api {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        /* Форма */
+        .contact-section {
+            background: #fff;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .submit-btn {
+            background: #667eea;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #5a67d8;
+        }
+
+        .footer {
+            background: #333;
+            color: white;
+            padding: 3rem 2rem 1rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #ffd700;
+        }
+
+        .footer-section p {
+            margin-bottom: 0.5rem;
+            color: #ccc;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #555;
+            color: #ccc;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+            .nav-links {
+                gap: 1rem;
+            }
+            .banner-content h1 {
+                font-size: 2.5rem;
+            }
+            .about-content {
+                flex-direction: column;
+            }
+            .section {
+                padding: 3rem 1rem;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Змейка</div>
+        <ul class="nav-links">
+            <li><a href="#home">Главная</a></li>
+            <li><a href="#about">Об игре</a></li>
+            <li><a href="#game">Играть</a></li>
+            <li><a href="#api">API данные</a></li>
+            <li><a href="#contact">Контакты</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="banner">
+        <div class="banner-content">
+            <h1>Классическая игра Змейка</h1>
+            <p>Проверьте свою реакцию и поставьте новый рекорд!</p>
+            <button class="cta-button" onclick="document.getElementById('game').scrollIntoView({behavior: 'smooth'})">
+                Начать игру
+            </button>
+        </div>
+    </section>
+
+    <section id="about" class="section about-game">
+        <div class="container">
+            <h2 class="section-title">Об игре</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Змейка — это классическая аркадная игра, которая появилась в 1970-х годах и до сих пор остается популярной.</p>
+                    <ul class="game-rules">
+                        <li>Используйте стрелки на клавиатуре для управления</li>
+                        <li>Собирайте красные яблоки для увеличения счета</li>
+                        <li>Каждое съеденное яблоко увеличивает длину змейки</li>
+                        <li>Игра заканчивается при столкновении со стеной или самой собой</li>
+                    </ul>
+                </div>
+                <div class="game-preview">
+                    <h3 style="margin-bottom: 1rem; color: #667eea;">Интересные факты:</h3>
+                    <p>Первая версия игры появилась в 1976 году</p>
+                    <p>Игра стала популярной благодаря телефонам Nokia</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game" class="section game-section">
+        <div class="container">
+            <h2 class="section-title">Играть</h2>
+            <div class="game-container">
+                <div class="game-header">
+                    <div class="score-box">Счет: <span id="score-display">0</span></div>
+                    <div class="score-box">Длина: <span id="length-display">2</span></div>
+                </div>
+                <div id="game-board"></div>
+                <button class="restart-btn" onclick="resetGame()">Новая игра</button>
+                <div class="game-instructions">
+                    <p>Используйте стрелки на клавиатуре для управления: ↑ ↓ ← →</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Секция (Лабораторная работа №4) -->
+    <section id="api" class="section api-section">
+        <div class="container api-container">
+            <h2 class="section-title">📡 Данные из открытого API</h2>
+            
+            <!-- Запрос 1: Автозагрузка при старте -->
+            <div class="api-card">
+                <div class="api-badge">✨ Автозагрузка при старте</div>
+                <h3>Источник: JSONPlaceholder /posts/1</h3>
+                <div id="autoLoadPost">
+                    <div style="text-align: center; padding: 2rem;">
+                        <div class="loading"></div> Загрузка данных...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Запрос 2: По кнопке -->
+            <div class="api-card">
+                <div class="api-badge">🎲 Запрос по действию пользователя</div>
+                <h3>Источник: JSONPlaceholder /users/{random_id}</h3>
+                <button id="loadRandomUserBtn" class="api-button">🎲 Загрузить случайного клиента</button>
+                <div id="userDataContainer" style="margin-top: 1.5rem;">
+                    <div style="text-align: center; color: #718096; padding: 1rem;">
+                        Нажмите на кнопку, чтобы загрузить данные пользователя
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section contact-section">
+        <div class="container">
+            <h2 class="section-title">Обратная связь</h2>
+            <form class="contact-form" id="contactForm">
+                <div class="form-group">
+                    <label for="name">Ваше имя *</label>
+                    <input type="text" id="name" placeholder="Введите ваше имя">
+                    <div class="error-message" id="nameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" placeholder="ivan@example.com">
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="age">Возраст (лет)</label>
+                    <input type="number" id="age" placeholder="25" min="1" max="120">
+                    <div class="error-message" id="ageError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="message">Сообщение *</label>
+                    <textarea id="message" rows="5" placeholder="Ваши отзывы или вопросы..."></textarea>
+                    <div class="error-message" id="messageError"></div>
+                </div>
+                <button type="submit" class="submit-btn">Отправить</button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Змейка</h3>
+                <p>Классическая игра в современном стиле</p>
+            </div>
+            <div class="footer-section">
+                <h3>Навигация</h3>
+                <p><a href="#home" style="color: #ccc;">Главная</a></p>
+                <p><a href="#about" style="color: #ccc;">Об игре</a></p>
+                <p><a href="#game" style="color: #ccc;">Игра</a></p>
+                <p><a href="#api" style="color: #ccc;">API данные</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p>Email: snakegame@gmail.com</p>
+                <p>Телефон: +375 (29) 963 80 86</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Змейка | С интеграцией API</p>
+        </div>
+    </footer>
+
+    <script>
+        // ========== 1. API ЗАПРОС ПРИ ЗАГРУЗКЕ СТРАНИЦЫ ==========
+        async function loadPostOnStart() {
+            const container = document.getElementById('autoLoadPost');
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/posts/1');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const post = await response.json();
+                
+                container.innerHTML = `
+                    <div style="background: #f7fafc; border-radius: 12px; padding: 1.2rem;">
+                        <div style="color: #667eea; font-size: 0.9rem;">📌 ID: ${post.id}</div>
+                        <div class="post-title">📖 ${escapeHtml(post.title)}</div>
+                        <div class="post-body">${escapeHtml(post.body)}</div>
+                        <div style="margin-top: 1rem; font-size: 0.8rem; color: #a0aec0;">✅ Загружено автоматически при загрузке страницы</div>
+                    </div>
+                `;
+                console.log('✅ Пост загружен:', post);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                container.innerHTML = `<div class="error-message-api">❌ Ошибка: ${error.message}</div>`;
+            }
+        }
+
+        // ========== 2. API ЗАПРОС ПО КНОПКЕ (случайный пользователь) ==========
+        async function loadRandomUser() {
+            const container = document.getElementById('userDataContainer');
+            container.innerHTML = `<div style="text-align: center; padding: 2rem;"><div class="loading"></div> Загрузка...</div>`;
+            
+            try {
+                const randomId = Math.floor(Math.random() * 10) + 1;
+                const response = await fetch(`https://jsonplaceholder.typicode.com/users/${randomId}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const user = await response.json();
+                
+                container.innerHTML = `
+                    <div style="background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%); border-radius: 12px; padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span style="background: #667eea; color: white; padding: 0.3rem 1rem; border-radius: 20px;">🎲 ID: ${user.id}</span>
+                            <span style="color: #667eea;">${new Date().toLocaleTimeString()}</span>
+                        </div>
+                        <div class="user-info">
+                            <div class="info-item"><div class="info-label">👤 Имя</div><div class="info-value">${escapeHtml(user.name)}</div></div>
+                            <div class="info-item"><div class="info-label">📧 Email</div><div class="info-value">${escapeHtml(user.email)}</div></div>
+                            <div class="info-item"><div class="info-label">📞 Телефон</div><div class="info-value">${escapeHtml(user.phone)}</div></div>
+                            <div class="info-item"><div class="info-label">🏙️ Город</div><div class="info-value">${escapeHtml(user.address?.city || 'Не указан')}</div></div>
+                            <div class="info-item"><div class="info-label">🏢 Компания</div><div class="info-value">${escapeHtml(user.company?.name || 'Не указана')}</div></div>
+                            <div class="info-item"><div class="info-label">🌐 Сайт</div><div class="info-value">${escapeHtml(user.website || 'Не указан')}</div></div>
+                        </div>
+                    </div>
+                `;
+                console.log(`✅ Пользователь ID ${randomId} загружен:`, user);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                container.innerHTML = `<div class="error-message-api">❌ Ошибка: ${error.message}</div>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // ========== ИГРА ЗМЕЙКА ==========
+        const board = document.getElementById('game-board');
+        const boardSize = 10;
+        let snake = [{ x: 3, y: 1 }, { x: 2, y: 1 }];
+        let food = { x: 5, y: 5 };
+        let direction = 'right';
+        let nextDirection = 'right';
+        let score = 0;
+        let gameInterval;
+        let gameActive = true;
+
+        function updateScore() {
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('length-display').textContent = snake.length;
+        }
+
+        function draw() {
+            if (!gameActive) return;
+            board.innerHTML = '';
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    const isSnake = snake.some(segment => segment.x === j && segment.y === i);
+                    if (isSnake) cell.classList.add('snake');
+                    if (food.x === j && food.y === i) cell.classList.add('food');
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function moveSnake() {
+            if (!gameActive) return;
+            direction = nextDirection;
+            const head = { x: snake[0].x, y: snake[0].y };
+            switch (direction) {
+                case 'up': head.y--; break;
+                case 'down': head.y++; break;
+                case 'left': head.x--; break;
+                case 'right': head.x++; break;
+            }
+            if (head.x < 0 || head.x >= boardSize || head.y < 0 || head.y >= boardSize || 
+                snake.some((segment, index) => index !== 0 && segment.x === head.x && segment.y === head.y)) {
+                gameOver();
+                return;
+            }
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                updateScore();
+                let newFood;
+                do {
+                    newFood = { x: Math.floor(Math.random() * boardSize), y: Math.floor(Math.random() * boardSize) };
+                } while (snake.some(segment => segment.x === newFood.x && segment.y === newFood.y));
+                food = newFood;
+            } else {
+                snake.pop();
+            }
+            updateScore();
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(gameInterval);
+            alert(`Игра окончена! Счет: ${score}`);
+        }
+
+        window.resetGame = function() {
+            snake = [{ x: 3, y: 1 }, { x: 2, y: 1 }];
+            food = { x: 5, y: 5 };
+            direction = 'right';
+            nextDirection = 'right';
+            score = 0;
+            gameActive = true;
+            updateScore();
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(() => { moveSnake(); draw(); }, 200);
+            draw();
+        };
+
+        document.addEventListener('keydown', event => {
+            if (!gameActive) return;
+            switch (event.key) {
+                case 'ArrowUp': if (direction !== 'down') nextDirection = 'up'; break;
+                case 'ArrowDown': if (direction !== 'up') nextDirection = 'down'; break;
+                case 'ArrowLeft': if (direction !== 'right') nextDirection = 'left'; break;
+                case 'ArrowRight': if (direction !== 'left') nextDirection = 'right'; break;
+            }
+        });
+        resetGame();
+
+        // ========== ОБРАБОТКА ФОРМЫ ==========
+        function sanitizeName(str) {
+            return str.replace(/[^a-zA-Zа-яА-ЯёЁ\s\-']/g, '');
+        }
+        function sanitizeMessage(str) {
+            return str.replace(/[^a-zA-Zа-яА-ЯёЁ\s.,!?;:()"'-]/g, '');
+        }
+
+        const nameField = document.getElementById('name');
+        const messageField = document.getElementById('message');
+        
+        if (nameField) {
+            nameField.addEventListener('input', function(e) {
+                let cleaned = sanitizeName(e.target.value.replace(/[0-9]/g, ''));
+                if (e.target.value !== cleaned) e.target.value = cleaned;
+            });
+        }
+        if (messageField) {
+            messageField.addEventListener('input', function(e) {
+                let cleaned = sanitizeMessage(e.target.value.replace(/[0-9]/g, ''));
+                if (e.target.value !== cleaned) e.target.value = cleaned;
+            });
+        }
+
+        const contactForm = document.getElementById('contactForm');
+        function showError(id, msg, inputEl) {
+            document.getElementById(id).textContent = msg;
+            if (inputEl) inputEl.style.borderColor = '#e53e3e';
+        }
+        function clearErrors() {
+            ['nameError', 'emailError', 'ageError', 'messageError'].forEach(id => {
+                document.getElementById(id).textContent = '';
+            });
+            [nameField, document.getElementById('email'), document.getElementById('age'), messageField].forEach(f => {
+                if (f) f.style.borderColor = '#ddd';
+            });
+        }
+
+        function validateForm() {
+            clearErrors();
+            let isValid = true;
+            let nameValue = nameField.value.trim();
+            nameValue = sanitizeName(nameValue.replace(/[0-9]/g, ''));
+            if (!nameValue) { showError('nameError', 'Имя обязательно', nameField); isValid = false; }
+            else if (nameValue.length < 2) { showError('nameError', 'Минимум 2 символа', nameField); isValid = false; }
+            else nameField.value = nameValue;
+
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/;
+            if (!email) { showError('emailError', 'Email обязателен', document.getElementById('email')); isValid = false; }
+            else if (!emailRegex.test(email)) { showError('emailError', 'Некорректный email', document.getElementById('email')); isValid = false; }
+
+            const ageRaw = document.getElementById('age').value.trim();
+            if (ageRaw) {
+                const ageNum = Number(ageRaw);
+                if (isNaN(ageNum)) { showError('ageError', 'Введите число', document.getElementById('age')); isValid = false; }
+                else if (ageNum < 1 || ageNum > 120) { showError('ageError', 'От 1 до 120', document.getElementById('age')); isValid = false; }
+            }
+
+            let messageValue = messageField.value.trim();
+            messageValue = sanitizeMessage(messageValue.replace(/[0-9]/g, ''));
+            if (!messageValue) { showError('messageError', 'Сообщение обязательно', messageField); isValid = false; }
+            else if (messageValue.length < 5) { showError('messageError', 'Минимум 5 символов', messageField); isValid = false; }
+            else messageField.value = messageValue;
+
+            return isValid;
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            if (!validateForm()) return;
+            
+            const formData = {
+                fullName: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                age: document.getElementById('age').value.trim() || null,
+                feedback: document.getElementById('message').value.trim(),
+                submittedAt: new Date().toISOString()
+            };
+            
+            console.log('=== Данные формы ===');
+            console.table(formData);
+            alert(`Спасибо, ${formData.fullName}! Сообщение отправлено.`);
+            contactForm.reset();
+            clearErrors();
+        }
+
+        contactForm.addEventListener('submit', handleFormSubmit);
+        
+        // Запуск API запроса при загрузке страницы
+        loadPostOnStart();
+        
+        // Назначение обработчика на кнопку
+        document.getElementById('loadRandomUserBtn').addEventListener('click', loadRandomUser);
+    </script>
+</body>
+</html>
